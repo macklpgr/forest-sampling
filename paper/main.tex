@@ -38,11 +38,12 @@
 \begingroup\setlength{\parindent}{0pt}
 {\fontsize{23}{27}\selectfont\bfseries Exact sampling of unrooted forests\par}
 \vspace{9pt}
-{\color{slate}Mack Grenfell\hfill 31 December 2026\par}
+{\color{slate}Mack Grenfell\hfill v1.0.1 \enspace 1 January 2027\par}
 \vspace{13pt}
 \small\textbf{Abstract.}
 A loop-erased walk with one extra choice at each vertex samples a uniform
-acyclic edge set in linear expected time. The extra choice deletes the tip
+acyclic edge set in linear expected time with independent uniform random
+words. The extra choice deletes the tip
 of the current path. Pairing each such deletion on a nonsingleton path
 with the incoming edge gives a bijection between runs and pairs consisting of a forest and
 a heap of erasures. The two objects are independent. We determine the
@@ -135,17 +136,21 @@ Conversely, pick a representative list of $H$. At each $i\in U$ put the
 outgoing arrows of its pieces in list order, flagging both arrows of a dimer.
 Append the final instruction from $F$ oriented as above, with a stop at a
 root. Disjoint swaps leave these queues unchanged. Follow front arrows
-from each prescribed start, initially ignoring flags. Leave path arrows in
-place until their cycle is erased or the path is saved.
+from each prescribed start, initially ignoring flags. Record a departure
+when its arrow is first followed, but leave the arrow at the front
+until its cycle is erased or the path is saved.
 
 Number the pieces by list position and give final entries index $\infty$.
-If a front arrow of index $k<\infty$ leads to $j$, the queue at $j$ still
-contains the entry of piece $k$ until that piece is removed. Thus the front index at $j$ is at most $k$.
+We maintain that every remaining piece has all its entries intact
+and avoids finished vertices. This holds initially. If a front arrow of
+index $k<\infty$ leads to $j$, the entry of piece $k$ is still at $j$,
+so the front index there is at most $k$.
 Around a cycle all indices must agree, and final arrows alone are acyclic.
 Hence erasing a cycle removes one whole piece, first at all its vertices.
-Deleting it leaves the queues of the remaining list. Inductively no remaining piece touches
-a finished vertex. Indeed a path reaching a finished vertex or a stop uses
-only final arrows, and a stop must be at the start since the root is least
+Deleting it leaves the queues of the remaining list. A finite index
+forces finite indices thereafter, so a path reaching a finished vertex
+or a stop uses only final arrows. Its vertices can thus be finished
+without touching any piece. A stop must be at the start since the root is least
 in its tree and the start is least among unfinished vertices. The surviving
 prefix after an erasure still consists of front arrows, since no arrow of
 the prefix has its tail among the deleted piece's vertices. Replay is finite
@@ -223,8 +228,8 @@ fresh bits per trial, rejecting values at least $D_i$. The bit lengths can
 be tabulated in linear time. With words of $\Theta(\log(2+n+m))$ bits large
 enough for indices, each trial costs constant time and each choice needs fewer
 than two trials on average. The expected bit demand is $O((n+m)\log(2+m))$
-when bits are taken as needed. Neither the heap nor the counts need be
-stored. This proves Theorem~\ref{thm:main}.
+when bits are taken as needed. The space bound is for sampling alone,
+without storing the heap or unbounded counters. This proves Theorem~\ref{thm:main}.
 
 \newpage
 \section{The law of a single round}\label{sec:paths}
@@ -255,9 +260,10 @@ others. This exit occurs exactly when the output contains $s$ followed by
 $i\partial$, since a failed first round leaves $u$ permanently separated
 from $\partial$ and a successful one fixes their unique path.
 Contracting that route gives total weight $p_i w(s)Z^S(p)$. Cancel $p_i$.
-The formula extends to $p_i=0$ by continuity. On bounded sets of rates
-the consecutive-pop bound gives a uniform geometric tail in blocks of $n$
-steps, and holding time means are at most one.
+If $\max_j p_j\le b$, the chance of surviving $kn$ steps is at most
+$(1-(\max_j D_j+b)^{-n})^k$ by consecutive pops. Since holding time
+means are at most one, the continuous truncated expectations converge
+uniformly. This proves the formula also at $p_i=0$.
 
 For the event on the right, each tree outside $S$ may attach once to $s$,
 attach once to $\partial$, or do neither. A second attachment would make
@@ -294,7 +300,9 @@ Rebuilding the graph and cumulative weights costs
 $O(n+m)$ additions and comparisons per round. With binary search this
 gives $O(n(n+m)\log(2+m))$ expected arithmetic and comparison operations,
 plus the cost of exact draws from local totals. For integer weights of at
-most $b$ bits these totals use $O(b+\log(2+m))$ bits.
+most $b$ bits these totals use $O(b+\log(2+m))$ bits. Rejection as in
+Section~\ref{sec:cost} thus uses $O(n(n+m)(b+\log(2+m)))$ random bits
+in expectation over all rounds.
 
 \newpage
 \topic{Changing targets can destroy independence}
@@ -318,20 +326,36 @@ enumeration is also classical \cite{liu,fermion}. In particular,
 present bijection a dimer records the single edge instruction paired with
 a pop. This distinguishes it from an ordinary two-cycle on that edge.
 
+Dai~\cite{dai} gave exact samplers for the same weighted forest law
+by coupling from the past and by rejection. His Algorithm~4.2 samples
+a tree with an added root and corrects for root choices by rejection.
+For $k$ disjoint unit edges with unit root weights the unrooted and
+rooted sums are $2^k$ and $3^k$, so acceptance has probability $(2/3)^k$.
+The local pop rule uses $4k$ instructions in expectation on this graph.
+
 Anari et al.~\cite[Theorem~2]{anari} give a nearly linear approximate
-sampler for the forest law. Perfect sampling in expected polynomial time
-for uniform forests also follows by applying the conversion of
-G\"obel et al.~\cite[Theorem~1]{gobel} to the rapidly mixing down-up
-walk of Anari et al. Indeed in the lift used in the proof of \cite[Theorem~2]{anari},
-a forest of size $k$ has $\binom{r}{k}$ equally weighted lifts for graphic
-rank $r$. The state count is at most $2^{m+r}$
-and the minimum stationary mass is at least $2^{-m-r}$. Transitions can be computed by enumerating the
-one-element exchanges. The results here concern the local pop rule,
-its linear expected word bound for unit weights and the joint erasure law.
+sampler. Their down-up walk also yields perfect sampling in expected
+polynomial time for uniform forests via G\"obel et al.~\cite[Theorem~1]{gobel}.
+In the degree-$m$ lift of \cite[Lemma~31]{anari}, a forest of size $k$
+has $\binom rk$ lifts of mass $1/(Z\binom rk)$, where $r$ is the graphic
+rank. The state space $\Omega$ thus has size at most $2^{m+r}$ and
+minimum mass $\pi_*\ge 2^{-m-r}$. For $m>0$,
+\cite[Theorem~1.1]{walk} gives $1/4$ mixing in at most
+$\lceil m\log(4\cdot 2^{m+r})\rceil$ steps. One step enumerates possible
+replacements after a deletion. After discarding isolated vertices one
+can enumerate all subsets of the $m+r$ elements and compute the full
+rational transition matrix in $2^{O(m+r)}$ time. This cost occurs only
+in the correction branch. Taking its probability $2^{-C(m+r)}$ for
+a sufficiently large constant $C$ covers this cost in expectation,
+as in \cite[Remark~16]{gobel}. The local pop rule requires no mixing estimate.
 We make no claim of historical priority.
 
-\begin{thebibliography}{9}\small\raggedright
+\newpage
+\begin{thebibliography}{99}\small\raggedright
 \setlength{\itemsep}{3pt}
+\bibitem{walk} N. Anari, K. Liu, S. Oveis Gharan and C. Vinzant.
+\href{https://arxiv.org/abs/1811.01816v3}{Log-concave polynomials II: High-dimensional walks and an FPRAS for counting bases of a matroid}.
+arXiv:1811.01816v3 (2019).
 \bibitem{anari} N. Anari, K. Liu, S. Oveis Gharan, C. Vinzant and T.-D. Vuong.
 \href{https://arxiv.org/abs/2004.07220v2}{Log-concave polynomials IV: Approximate exchange, tight mixing times, and near-optimal sampling of forests}.
 arXiv:2004.07220v2 (2021).
@@ -341,6 +365,9 @@ arXiv:1711.01635 (2017).
 \bibitem{fermion} S. Caracciolo, J. L. Jacobsen, H. Saleur, A. D. Sokal and A. Sportiello.
 \href{https://arxiv.org/abs/cond-mat/0403271v2}{Fermionic field theory for trees and forests}.
 arXiv:cond-mat/0403271v2 (2004).
+\bibitem{dai} H. Dai.
+\href{https://doi.org/10.1239/aap/1222868191}{Perfect sampling methods for random forests}.
+Adv. Appl. Probab. 40 (2008), 897--917.
 \bibitem{fanuel} M. Fanuel and R. Bardenet.
 \href{https://arxiv.org/abs/2404.14803v3}{Cycling in the forest with Wilson's algorithm}.
 arXiv:2404.14803v3 (2025).
@@ -360,6 +387,6 @@ Algorithms Seminar, 23 April 2001, summary by C. Banderier, \S3.
 Proc. STOC (1996), 296--303.
 \end{thebibliography}
 \noindent{\footnotesize Developed and written with OpenAI Codex under Mack
-Grenfell's direction. Finite checks use exact arithmetic. There has been
+Grenfell's direction. Lean checks termination, the exact output law, count marginals and expected draws for the mathematical sampler. The Python implementation is tested separately. There has been
 no human mathematical review or peer review.\par}
 \end{document}

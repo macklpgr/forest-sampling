@@ -1,0 +1,10 @@
+n=0 m=0 erased<=0 skip=0 1 forests x 1 heaps = 1 tapes, 0 dimers (0 delayed)
+n=1 m=0 erased<=0 skip=0 1 forests x 1 heaps = 1 tapes, 0 dimers (0 delayed)
+n=1 m=0 erased<=0 skip=1 1 forests x 1 heaps = 1 tapes, 0 dimers (0 delayed)
+n=3 m=4 erased<=6 skip=0 10 forests x 1211 heaps = 12110 tapes, 13160 dimers (1260 delayed)
+n=3 m=4 erased<=6 skip=1 10 forests x 15 heaps = 150 tapes, 170 dimers (0 delayed)
+n=4 m=4 erased<=6 skip=0 15 forests x 483 heaps = 7245 tapes, 9780 dimers (1530 delayed)
+n=4 m=4 erased<=6 skip=1 15 forests x 85 heaps = 1275 tapes, 1710 dimers (270 delayed)
+n=5 m=3 erased<=8 skip=0 8 forests x 651 heaps = 5208 tapes, 9624 dimers (1264 delayed)
+n=5 m=3 erased<=8 skip=1 8 forests x 129 heaps = 1032 tapes, 1776 dimers (0 delayed)
+Total 27023 inverse replays, 4324 delayed dimer closures.
