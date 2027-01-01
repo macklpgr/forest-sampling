@@ -1,0 +1,80 @@
+Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+Checking supplement/Absorption.lean
+Checking supplement/Queue.lean
+Checking supplement/Replay.lean
+Checking supplement/Orbit.lean
+Checking supplement/Travel.lean
+Checking supplement/Tape.lean
+Checking supplement/Position.lean
+Checking supplement/Blocks.lean
+Checking supplement/Runs.lean
+Checking supplement/Bijection.lean
+Checking supplement/Renewal.lean
+Checking supplement/Laws.lean
+Checking supplement/Weights.lean
+Checking supplement/Sampler.lean
+Checking supplement/RawWeights.lean
+Checking supplement/Letters.lean
+Checking supplement/Concrete.lean
+Checking supplement/Advance.lean
+Checking supplement/Cut.lean
+Checking supplement/EraseSound.lean
+Checking supplement/Stopping.lean
+Checking supplement/SaveSound.lean
+Checking supplement/StackLaw.lean
+Checking supplement/Bridge.lean
+Checking supplement/Soundness.lean
+Checking supplement/Decode.lean
+Checking supplement/Identification.lean
+Checking supplement/Catalogue.lean
+Checking supplement/BuildErase.lean
+Checking supplement/BuildSave.lean
+Checking supplement/Completeness.lean
+Checking supplement/Theorems.lean
+Checking supplement/Endpoints.lean
+Checking supplement/Branches.lean
+Checking supplement/Shortest.lean
+Checking supplement/PlanOrder.lean
+Checking supplement/CycleModel.lean
+Checking supplement/GraphCatalogue.lean
+Checking supplement/Saved.lean
+Checking supplement/GraphSampling.lean
+Checking supplement/GraphCost.lean
+Checking supplement/Multigraph.lean
+Checking extension/PinGraph.lean
+Checking extension/PinForests.lean
+Checking extension/PinHeaps.lean
+Checking extension/PinTransform.lean
+'Forest.Multigraph.marked_transform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Forest.Multigraph.joint_transform' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/PinComponents.lean
+'Forest.Multigraph.pinned_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Forest.Multigraph.joint_generating_function' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/TwoPins.lean
+'Forest.Multigraph.pair_transform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Forest.Multigraph.connection_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/CountLimits.lean
+Checking extension/OneDraw.lean
+Checking extension/CountCoefficients.lean
+Checking extension/CountDifferences.lean
+Checking extension/CountMoment.lean
+'Forest.Multigraph.count_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/CountCovariance.lean
+'Forest.Multigraph.count_covariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/SkipLaw.lean
+'Forest.Network.Undirected.skip_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/OpeningRound.lean
+'Forest.Network.roundEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/SkipCost.lean
+'Forest.Multigraph.skipped_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/RoundMean.lean
+'Forest.Network.round_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Forest.Multigraph.first_round_draws' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Forest.Multigraph.first_round_occupation' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/SkipTransform.lean
+'Forest.Multigraph.skip_transform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Forest.Multigraph.round_transform' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/RoundHit.lean
+'Forest.Multigraph.first_round_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking extension/RoundCounts.lean
+'Forest.Multigraph.first_round_geometric' depends on axioms: [propext, Classical.choice, Quot.sound]

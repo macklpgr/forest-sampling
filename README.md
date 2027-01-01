@@ -26,6 +26,12 @@ Rebuild from the repository root with `cd paper && tectonic main.tex`.
 
 Lean proves termination, the weighted and uniform output laws, independence from erasures and counts, geometric marginals and the expected draw count for finite loopless multigraphs with nonnegative weights. It constructs the graph catalogues from endpoints. Implementation, random-bit and storage costs remain outside Lean. [Statements and replay](lean/supplement/README.md) · [Axiom report](lean/supplement/audit.txt)
 
+## Further Lean results
+
+Lean proves the joint generating function for instruction counts, covariances at distinct vertices, the exact savings from skipping the first round and the unpinned first-round hit probabilities, occupation means and geometric mixtures. The continuous-time results, pinned occupation, tail bounds and computational costs remain outside Lean.
+
+[Proof guide and replay](lean/extension/README.md) · [Axiom report](lean/extension/audit.txt)
+
 ## Provenance
 
 OpenAI Codex developed the arguments and wrote the paper under Mack Grenfell’s direction. The manuscript has received AI checks. No human mathematical verification or peer review is claimed. Corrections and references to prior work are welcome in [Issues](https://github.com/macklpgr/forest-sampling/issues).
