@@ -1,0 +1,365 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=26mm,bottom=25mm,headheight=15pt,headsep=6mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[sc]{mathpazo}
+\usepackage{amsmath,amssymb,amsthm,fancyhdr,xcolor}
+\usepackage[unicode=true,colorlinks=true,bookmarksopen=true]{hyperref}
+\definecolor{coal}{HTML}{242424}
+\definecolor{slate}{HTML}{494949}
+\hypersetup{pdftitle={Exact sampling of unrooted forests},
+ pdfauthor={Mack Grenfell},
+ pdfsubject={Preprint. Developed and written with OpenAI Codex under Mack Grenfell's direction. No human mathematical review or peer review.},
+ pdfkeywords={uniform forests, loop erasure, heaps of cycles, perfect sampling},
+ linkcolor=coal,citecolor=coal,urlcolor=coal}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\color{slate}\small\itshape Exact sampling of unrooted forests}
+\fancyhead[R]{\color{slate}\small\thepage}
+\fancypagestyle{first}{\fancyhf{}\fancyfoot[C]{\small\thepage}}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{-2.6ex plus -.4ex minus -.2ex}{1.1ex plus .2ex}{\large\bfseries\color{coal}}}
+\renewcommand\refname{References}
+\makeatother
+\newtheoremstyle{article}{8pt}{8pt}{\itshape}{}{\color{coal}\bfseries}{.}{.5em}{}
+\theoremstyle{article}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\topic}[1]{\par\medskip\noindent{\color{coal}\bfseries #1.}\enspace}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\Cov}{\operatorname{Cov}}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{1em}
+\linespread{1.02}
+\widowpenalty=10000 \clubpenalty=10000
+\raggedbottom
+\begin{document}
+\thispagestyle{first}
+\begingroup\setlength{\parindent}{0pt}
+{\fontsize{23}{27}\selectfont\bfseries Exact sampling of unrooted forests\par}
+\vspace{9pt}
+{\color{slate}Mack Grenfell\hfill 31 December 2026\par}
+\vspace{13pt}
+\small\textbf{Abstract.}
+A loop-erased walk with one extra choice at each vertex samples a uniform
+acyclic edge set in linear expected time. The extra choice deletes the tip
+of the current path. Pairing each such deletion on a nonsingleton path
+with the incoming edge gives a bijection between runs and pairs consisting of a forest and
+a heap of erasures. The two objects are independent. We determine the
+joint law of the visit counts and the expected time spent on each path.\par
+\endgroup
+
+\section{The walk}
+Let $G=(V,E)$ be a finite undirected loopless multigraph with $n$ vertices,
+$m$ labelled edges and finite weights $w_e\ge0$. Discard zero-weight edges.
+A forest is any acyclic edge set, with all vertices retained. Parallel pairs are cycles. Write
+\[
+ w(F)=\prod_{e\in F}w_e,\qquad Z=\sum_{F\ \mathrm{forest}}w(F),
+ \qquad D_i=1+\sum_{e\ni i}w_e .
+\]
+Our target law is $\PP(F)=w(F)/Z$. Every component is unrooted. For example,
+on a unit triangle the seven forests each have probability $1/7$.
+
+Fix an order on $V$. Initially no vertices are finished. While some remain,
+start a simple path at the first unfinished vertex. At its tip $i$ draw a
+fresh instruction, a pop of weight one or an incident edge $e$ of weight
+$w_e$, with normalizer $D_i$.
+\begin{itemize}
+\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}
+\item A pop deletes the tip and its incoming edge, if any. If the path
+empties, finish the starting vertex and end the round without saving edges.
+\item For an edge to $j$ already on the path, erase back to $j$, retaining
+$j$. Otherwise append the edge and $j$. If $j$ was finished, save the
+entire path, finish all its vertices and end the round.
+\end{itemize}
+Return the set of saved labels. Every round ends almost surely, since from
+any state at most $n$ consecutive pops suffice and their probability is
+uniformly bounded below on this fixed graph. There are at most $n$ rounds.
+
+\begin{theorem}\label{thm:main}
+The output has the target law. The heap of erasures defined in
+Section~\ref{sec:heap} is independent of the output, as is the vector
+$(N_i)_{i\in V}$ of instruction counts. Each $N_i$ is geometric on $\{1,2,\ldots\}$
+with mean $D_i$. For unit weights the expected number of instructions is
+$n+2m$, and the sampler uses $O(n+m)$ expected word operations and
+$O(n+m)$ words of space with independent uniform random words.
+\end{theorem}
+
+\noindent If $n>0$, the first round always ends with a pop at its starting vertex.
+It can be skipped by finishing that vertex at once. The count formula above
+includes this round. Sections~\ref{sec:heap} and~\ref{sec:cost} prove the theorem.
+
+\topic{The role of the pop}
+Wilson's algorithm~\cite{wilson} grows a tree by chronological loop erasure.
+Killing a walk by sending it to an extra root samples rooted forests
+\cite{avena}. With unit killing weights, forgetting the roots multiplies
+each unrooted forest weight by $\prod_{A\in\pi(F)}|A|$. Here an ordinary
+pop on a longer path simply undoes its last edge. Only the singleton pop
+creates a component, whose root is fixed by the order.
+
+\newpage
+\section{What the walk erases}\label{sec:heap}
+An ordinary piece is a directed simple cycle of length at least two, up to
+rotation, with a label on each arrow. A two-cycle may use the same edge
+twice. A second kind of piece, a \emph{dimer}, is a flagged two-cycle
+using one label twice. On a single edge $e$ the ordinary two-cycle has
+numerator $w_e^2$ and the dimer has numerator $w_e$. In general let
+$q(B)$ be the product of arrow weights for an ordinary cycle, or the single
+edge weight for a dimer, divided in either case by $\prod_{i\in V(B)}D_i$.
+
+A \emph{heap} is a finite list of pieces modulo interchanges of adjacent
+vertex-disjoint pieces. Write $q(H)=\prod_{B\in H}q(B)$, counting occurrences.
+Record each erased cycle in order. For a pop from a nonsingleton path,
+record a dimer on the incoming edge. Retain only the resulting heap $\HH$.
+
+\begin{proposition}\label{prop:heap}
+Completed instruction histories correspond bijectively to all pairs $(F,H)$
+of a forest and a heap. The same holds with one vertex $r$ initially finished
+and first in the order, provided the pieces avoid $r$. Writing $U$ for the
+initially unfinished vertices, in either case
+\begin{equation}\label{eq:factor}
+ \PP(\text{output}=F,\ \HH=H)=
+ \frac{w(F)}{\prod_{i\in U}D_i}\,q(H).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Each saved path adds new vertices to exactly one finished component.
+A singleton pop starts a component. Finished components never merge, so
+the arrows of the saved paths point towards the least vertex of each tree.
+Each erasure uses one instruction per vertex it meets. A dimer uses
+the incoming edge and the pop. What remains at each $i\in U$ is
+one final instruction, a parent arrow or a singleton pop.
+
+Conversely, pick a representative list of $H$. At each $i\in U$ put the
+outgoing arrows of its pieces in list order, flagging both arrows of a dimer.
+Append the final instruction from $F$ oriented as above, with a stop at a
+root. Disjoint swaps leave these queues unchanged. Follow front arrows
+from each prescribed start, initially ignoring flags. Leave path arrows in
+place until their cycle is erased or the path is saved.
+
+Number the pieces by list position and give final entries index $\infty$.
+If a front arrow of index $k<\infty$ leads to $j$, the queue at $j$ still
+contains the entry of piece $k$ until that piece is removed. Thus the front index at $j$ is at most $k$.
+Around a cycle all indices must agree, and final arrows alone are acyclic.
+Hence erasing a cycle removes one whole piece, first at all its vertices.
+Deleting it leaves the queues of the remaining list. Inductively no remaining piece touches
+a finished vertex. Indeed a path reaching a finished vertex or a stop uses
+only final arrows, and a stop must be at the start since the root is least
+in its tree and the start is least among unfinished vertices. The surviving
+prefix after an erasure still consists of front arrows, since no arrow of
+the prefix has its tail among the deleted piece's vertices. Replay is finite
+since erasures consume pieces, rounds finish vertices and paths are simple.
+Every piece is gone when the last vertex finishes.
+
+For a flagged cycle replace its closing arrow by a pop. This has the same
+effect on the path, even if the first arrow waited through other erasures.
+The deletion order preserves every overlapping pair, hence gives the same
+heap by moving each deleted piece past disjoint predecessors. Conversely,
+an arrow waiting on a path prevents any new departure from its tail until
+it is erased or saved. Thus recording a run recovers the queues in departure
+order, with precisely the flagged reversals just described. This proves
+inversion. Multiplying instruction probabilities gives~\eqref{eq:factor}.
+\end{proof}
+
+\newpage
+\section{Independence and cost}\label{sec:cost}
+Summing~\eqref{eq:factor} shows that the heap sum is $\prod_{i\in U}D_i/Z$,
+that the output has law $w(F)/Z$, and that it is independent of $\HH$.
+For $i\in U$, $N_i$ is one plus the number of pieces meeting $i$.
+This proves independence of the count vector also when $r$ starts finished,
+taking $N_r=0$.
+
+The chronological list can carry more information. Order the vertices
+$0,\ldots,5$ naturally and take unit edges $14,40,23,45$. Condition on the
+heap of two dimers on $23$ and $45$. With empty output, $23$ is erased
+first. With output $\{14,40\}$, the path from $1$ encounters $4$ before the
+round from $2$, so $45$ is erased first. Both pairs have positive probability.
+
+\topic{A generating function}
+Use the full run. For $p_i\ge0$ adjoin a new, initially finished vertex
+$\partial$ with edges $i\partial$ of weights $p_i$. Its forest sum is
+\[
+ Z(p)=\sum_F w(F)\prod_{A\in\pi(F)}\left(1+\sum_{i\in A}p_i\right),
+\]
+where $\pi(F)$ is the component partition. Each tree can use at most one
+new edge. The probability of using none is $Z/Z(p)$. Every such history
+is an original history with a changed denominator at every departure.
+Consequently
+\begin{equation}\label{eq:transform}
+ \E\prod_i\left(\frac{D_i}{D_i+p_i}\right)^{N_i}
+ =\frac{Z}{Z(p)}=\E\exp\left(-\sum_i p_i L_i\right),
+\end{equation}
+where $L_i$ sums fresh independent exponential holding times of rate $D_i$
+over the $N_i$ visits. Thus $(L_i)$ too is independent of the output.
+
+Varying only $p_i$ gives $Z(p)/Z=1+p_i$, so $L_i$ is unit exponential.
+Substituting \mbox{$z=D_i/(D_i+p_i)$} in the same identity yields $\E z^{N_i}=z/(D_i-(D_i-1)z)$, the
+asserted geometric law.
+For $i\ne j$ the coefficient of $p_i p_j$ in $Z(p)/Z$ is $1-C_{ij}$, where
+$C_{ij}=\PP_F(i\leftrightarrow j)$. Taking the mixed derivative of the log
+of~\eqref{eq:transform} at zero and conditioning on the counts gives
+\[
+ \Cov(L_i,L_j)=C_{ij},\qquad \Cov(N_i,N_j)=D_iD_j C_{ij}.
+\]
+Thus counts at different vertices can be dependent. Skipping the first
+round at $v$ saves $D_i C_{iv}$ instructions in expectation at $i$, as
+shown in Section~\ref{sec:paths}.
+
+\topic{Work}
+Put $T=\sum_i N_i$ and $D=\sum_i D_i=n+2\sum_e w_e$. Then $\E T=D$.
+For $D>0$ and $0<\theta<1$, convexity, the geometric law and $e^{-x}\ge 1-x$ give
+\[
+ \E e^{\theta T/D}\le\sum_i\frac{D_i}{D}
+ \frac{1}{1+D_i(e^{-\theta/D_i}-1)}\le\frac{1}{1-\theta}.
+\]
+Hence $\PP(T\ge tD)\le t e^{1-t}$ for $t\ge1$ by taking $\theta=1-1/t$
+for $t>1$. Omitting the first round can only reduce $T$ when coupled by identical later rounds.
+
+Store adjacency arrays, a stack with inverse positions, finished flags and
+a forward start scan. Charge each deletion to a push and every saved
+path to newly finished vertices. For unit weights use $\lceil\log_2 D_i\rceil$
+fresh bits per trial, rejecting values at least $D_i$. The bit lengths can
+be tabulated in linear time. With words of $\Theta(\log(2+n+m))$ bits large
+enough for indices, each trial costs constant time and each choice needs fewer
+than two trials on average. The expected bit demand is $O((n+m)\log(2+m))$
+when bits are taken as needed. Neither the heap nor the counts need be
+stored. This proves Theorem~\ref{thm:main}.
+
+\newpage
+\section{The law of a single round}\label{sec:paths}
+Start at $u$ with no finished vertices in $V$. In addition to the usual
+instructions allow a jump to $\partial$ of weight $p_i$ at $i$, terminating
+the round. Use exponential holding times of rate $D_i+p_i$. For a simple
+labelled path $s$ from $u$, including the singleton, let $M(s)$ be the time
+spent with exactly that stack. Write $S=V(s)$ and $w(s)$ for its edge product.
+Define $Z^S(p)$ on $V\setminus S$ by deleting $S$ and adding to each
+remaining $p_j$ the total weight of edges from $j$ into $S$.
+
+\begin{proposition}\label{prop:path}
+For every such path,
+\[
+ \E M(s)=\frac{w(s) Z^S(p)}{Z(p)}
+ =\PP\bigl(s\subseteq F,\ u\not\leftrightarrow\partial\bigr)
+\]
+in the enlarged forest model. With $p=0$, the probability that the walk
+first visits $v\ne u$ with stack $s$ ending at $v$ equals $\PP_F(s\subseteq F)$.
+\end{proposition}
+
+\begin{proof}
+For a path ending at $i$ with $p_i>0$, the probability of leaving $s$ via
+$i\partial$ equals $p_i\E M(s)$, since each visit contributes $1/(D_i+p_i)$ in mean time and
+$p_i/(D_i+p_i)$ in exit probability.
+Run the sampler with $\partial$ initially finished and $u$ first among the
+others. This exit occurs exactly when the output contains $s$ followed by
+$i\partial$, since a failed first round leaves $u$ permanently separated
+from $\partial$ and a successful one fixes their unique path.
+Contracting that route gives total weight $p_i w(s)Z^S(p)$. Cancel $p_i$.
+The formula extends to $p_i=0$ by continuity. On bounded sets of rates
+the consecutive-pop bound gives a uniform geometric tail in blocks of $n$
+steps, and holding time means are at most one.
+
+For the event on the right, each tree outside $S$ may attach once to $s$,
+attach once to $\partial$, or do neither. A second attachment would make
+a cycle or connect $u$ to $\partial$. These choices give precisely $Z^S(p)$.
+For first visits order $v$ first and $u$ second, with $v$ initially finished and no extra pins. Up to the hit or extinction this is the original walk. The first
+round saves exactly the forest path to $v$ if it exists.
+\end{proof}
+
+\noindent Summing over paths ending at $i$ gives mean time at $i$ equal to
+$\PP(u\leftrightarrow i,\ u\not\leftrightarrow\partial)$, by uniqueness of
+paths. At $p=0$ the first round therefore uses $D_i C_{ui}$ instructions
+at $i$ in expectation, with $C_{uu}=1$. This proves the saving stated above.
+
+\topic{Large weights}
+A single edge of weight $2^b$ already costs $2+2^{b+1}$ expected
+instructions in the full run. Instead choose a heaviest current edge $uv$ of weight $W>0$
+and run one round from $u$ to the sole finished vertex $v$. Save and contract
+the path on success. On failure identify $u,v$. Discard loops, retain parallel
+labels and repeat with fresh randomness until no edges remain.
+
+By Proposition~\ref{prop:path} these outcomes expose the path, or separation,
+in a target forest. Contracting the path gives a bijection to quotient forests
+with a fixed weight multiplier. On failure identification gives a weight-preserving
+bijection. It joins two trees at a vertex, and splitting that vertex in a
+quotient forest cannot create a cycle or a path between the split vertices. Thus recursive
+sampling is exact. Treat $v$ as $\partial$, summing parallel pin weights. The mean time at each
+other vertex is at most $\PP_F(u\not\leftrightarrow v)\le 1/(1+W)$, since
+adding $uv$ to any separated forest multiplies its weight by $W$.
+Multiplying each mean time by the corresponding current rate $D_i$ and
+summing bounds the conditional expected count by $(n+2mW)/(1+W)\le n+2m$
+per round. Each round reduces the vertex count.
+
+Rebuilding the graph and cumulative weights costs
+$O(n+m)$ additions and comparisons per round. With binary search this
+gives $O(n(n+m)\log(2+m))$ expected arithmetic and comparison operations,
+plus the cost of exact draws from local totals. For integer weights of at
+most $b$ bits these totals use $O(b+\log(2+m))$ bits.
+
+\newpage
+\topic{Changing targets can destroy independence}
+Take unit edges $01,02,21,23$, choosing the first surviving label in this
+list and starting at its first endpoint, carried along under identification.
+Write $T'$ for the total instruction count. The event $T'=3$ requires
+no erasures, since each unerased instruction accounts for one vertex
+reduction. For empty output this forces three singleton pops with respective
+denominators $3,3,2$. For output $\{02,21\}$ it forces $0\to2\to1$ and
+then a singleton pop, with denominators $3,4,2$. The joint probabilities
+with $T'=3$ are $1/18$ and $1/24$, although the outputs are equiprobable.
+
+\section{Relation to earlier work}
+Wilson \cite[\S3]{wilson} proved independence of the tree and the popped cycles. The dimer construction extends this independence to unrooted forests. Viennot's path--heap bijection for individual walks is proved by
+Helmuth~\cite[Theorem~A.5]{helmuth}. The use of heaps to study Wilson's algorithm and occupation counts goes
+back at least to Marchal~\cite{marchal}. Fanuel and Bardenet
+\cite[\S5.7]{fanuel} treat heaps and running times for cycle-rooted
+forests. The correction from vertex to edge markings in unrooted forest
+enumeration is also classical \cite{liu,fermion}. In particular,
+\cite[Eq.~(13)]{fermion} uses $|V(A)|-|E(A)|=1$ on each tree. In the
+present bijection a dimer records the single edge instruction paired with
+a pop. This distinguishes it from an ordinary two-cycle on that edge.
+
+Anari et al.~\cite[Theorem~2]{anari} give a nearly linear approximate
+sampler for the forest law. Perfect sampling in expected polynomial time
+for uniform forests also follows by applying the conversion of
+G\"obel et al.~\cite[Theorem~1]{gobel} to the rapidly mixing down-up
+walk of Anari et al. Indeed in the lift used in the proof of \cite[Theorem~2]{anari},
+a forest of size $k$ has $\binom{r}{k}$ equally weighted lifts for graphic
+rank $r$. The state count is at most $2^{m+r}$
+and the minimum stationary mass is at least $2^{-m-r}$. Transitions can be computed by enumerating the
+one-element exchanges. The results here concern the local pop rule,
+its linear expected word bound for unit weights and the joint erasure law.
+We make no claim of historical priority.
+
+\begin{thebibliography}{9}\small\raggedright
+\setlength{\itemsep}{3pt}
+\bibitem{anari} N. Anari, K. Liu, S. Oveis Gharan, C. Vinzant and T.-D. Vuong.
+\href{https://arxiv.org/abs/2004.07220v2}{Log-concave polynomials IV: Approximate exchange, tight mixing times, and near-optimal sampling of forests}.
+arXiv:2004.07220v2 (2021).
+\bibitem{avena} L. Avena, F. Castell, A. Gaudilli\`ere and C. M\'elot.
+\href{https://arxiv.org/abs/1711.01635}{Random forests and networks analysis}.
+arXiv:1711.01635 (2017).
+\bibitem{fermion} S. Caracciolo, J. L. Jacobsen, H. Saleur, A. D. Sokal and A. Sportiello.
+\href{https://arxiv.org/abs/cond-mat/0403271v2}{Fermionic field theory for trees and forests}.
+arXiv:cond-mat/0403271v2 (2004).
+\bibitem{fanuel} M. Fanuel and R. Bardenet.
+\href{https://arxiv.org/abs/2404.14803v3}{Cycling in the forest with Wilson's algorithm}.
+arXiv:2404.14803v3 (2025).
+\bibitem{gobel} A. G\"obel, J. Liu, P. Manurangsi and M. Pappik.
+\href{https://arxiv.org/abs/2410.00882v2}{Perfect sampling from rapidly mixing Markov chains}.
+arXiv:2410.00882v2 (2024).
+\bibitem{helmuth} T. Helmuth.
+\href{https://arxiv.org/abs/1410.3119v2}{Loop-weighted walk}.
+arXiv:1410.3119v2 (2016).
+\bibitem{liu} C. J. Liu and Y. Chow.
+Enumeration of forests in a graph. Proc. Amer. Math. Soc. 83 (1981), 659--662.
+\bibitem{marchal} P. Marchal.
+\href{https://algo.inria.fr/seminars/sem00-01/marchal.html}{Random walks and heaps of cycles}.
+Algorithms Seminar, 23 April 2001, summary by C. Banderier, \S3.
+\bibitem{wilson} D. B. Wilson.
+\href{https://doi.org/10.1145/237814.237880}{Generating random spanning trees more quickly than the cover time}.
+Proc. STOC (1996), 296--303.
+\end{thebibliography}
+\noindent{\footnotesize Developed and written with OpenAI Codex under Mack
+Grenfell's direction. Finite checks use exact arithmetic. There has been
+no human mathematical review or peer review.\par}
+\end{document}

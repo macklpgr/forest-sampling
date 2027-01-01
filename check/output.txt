@@ -1,0 +1,7 @@
+78 graphs
+2710 stack occupations
+1060 first-hit paths
+451 output measures
+684 individual contraction output probabilities on 77 graphs
+8188 completed histories, skip_first = False
+1840 completed histories, skip_first = True
